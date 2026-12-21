@@ -1,11 +1,11 @@
-NEXUS — FLOATING AUDIO VISUALIZER  (bản 1.2.0 — kiểu "hàng cột ở đáy video")
+NEXUS — FLOATING AUDIO VISUALIZER  (bản 1.2.1 — tempo pulse + viewport bottom)
 =============================================================================
 Chrome Extension Manifest V3. Yêu cầu: Google Chrome 116 trở lên (Windows).
 
-HÌNH ẢNH (bản 1.2.0)
-- Một hàng cột chữ nhật chạy ngang hết chiều rộng video, nằm sát đáy video. Cột ở giữa phản ứng với bass, cột ra hai mép phản ứng với treble;
+HÌNH ẢNH (bản 1.2.1)
+- Hàng cột vàng/cam chạy sát đáy toàn bộ màn hình trình duyệt (viewport), không phụ thuộc đáy khung video; ở chế độ rạp trải ngang cả hai bên.
   mỗi cột lên xuống riêng theo nhịp nhạc.
-- Một khối cầu nhỏ ở chính giữa hàng cột, phình ra và sáng lên theo bass/beat.
+- Khối cầu trung tâm đập theo beat thực tế; bộ phân tích tự ước lượng BPM từ khoảng cách giữa các nhịp bass, tự cập nhật theo từng bài. Khi đủ dữ liệu, nhịp dự đoán tiếp tục đồng bộ giữa các cú trống; quả cầu nảy, biến dạng và phát sáng mạnh hơn.
 - Một đường kẻ phía trên (cách cột và khối cầu một khoảng nhỏ) chuyển động theo khối cầu: uốn sóng khi nhạc nhẹ, bật lên mạnh theo nhịp tim
   (sóng P-Q-R-S-T lan từ khối cầu ra hai phía) mỗi khi có beat.
 - Đã bỏ hạt bay, vòng năng lượng, vòng phổ và tia sáng để hình ảnh gọn, không che video.
@@ -27,7 +27,7 @@ SỬ DỤNG
 4. Popup: START / STOP / SHOW / HIDE / MINIMIZE / ĐỔI KIỂU / RESET POSITION. STOP dừng capture, giải phóng tài nguyên và gỡ overlay.
 
 LƯU Ý
-- Overlay không chặn chuột (chỉ thanh nhỏ phía trên bấm được). Hàng cột cách đáy video một khoảng để thanh điều khiển của YouTube vẫn dùng được.
+- Overlay không chặn chuột (chỉ thanh nhỏ phía trên bấm được). Hiệu ứng được ghim theo đáy viewport, không theo đáy video.
 - Chỉ capture được 1 tab tại một thời điểm; START ở tab khác sẽ dừng phiên cũ trước.
 - Khi capture, Chrome tắt tiếng gốc của tab; NEXUS phát lại qua AudioContext (có thể trễ rất nhỏ).
 - Fullscreen: overlay nằm trong phần tử fullscreen của trang nên vẫn hiển thị (trừ trường hợp YouTube đưa chính thẻ <video> vào fullscreen).
