@@ -11,7 +11,7 @@
   const ADD = T.AdditiveBlending;
   const ZERO5 = Object.freeze([0, 0, 0, 0, 0]);
   const MODES = ['wave', 'noise', 'stair'];
-  const MAXBARS = 200, HALF = MAXBARS / 2, STEPS = 14, LM = 240;
+  const MAXBARS = 64, HALF = MAXBARS / 2, STEPS = 14, LM = 240;
 
   const BAR_VS = `
     uniform float uCx,uHalfW; varying float vY,vH,vWy,vX;
@@ -34,7 +34,7 @@
       vec3 p=position;
       float n=sin(p.x*3.1+uTime*1.3)*sin(p.y*3.7-uTime*1.1)*sin(p.z*2.9+uTime*0.9);
       float n2=sin(p.x*7.0-uTime*2.0+p.y*5.0)*sin(p.z*6.0+uTime*1.7);
-      float d=n*(0.03+uMid*0.12)+n2*uMid*0.04+uBeat*0.03;
+      float d=n*(0.09+uMid*0.30)+n2*uMid*0.12+uBeat*0.12;
       vec3 pos=p+normal*d; vP=pos; vN=normalize(normalMatrix*normal); vView=vec3(0.0,0.0,1.0);
       gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.0); }`;
   const CORE_FS = `
@@ -89,9 +89,9 @@
     _buildBars() {
       const geo = new T.PlaneGeometry(1, 1); geo.translate(0, 0.5, 0);
       this.barU = { uCx: { value: 0 }, uHalfW: { value: 1 }, uBase: { value: 0 }, uSeg: { value: 0 }, uSegH: { value: 10 }, uCap: { value: 3 }, uBeat: { value: 0 },
-        uC0: { value: new T.Color(0x00e5ff) }, uC1: { value: new T.Color(0x2f6bff) }, uC2: { value: new T.Color(0x9b4dff) } };
+        uC0: { value: new T.Color(0xffd84a) }, uC1: { value: new T.Color(0xffa900) }, uC2: { value: new T.Color(0xff6a00) } };
       this.bars = new T.InstancedMesh(geo, new T.ShaderMaterial({ uniforms: this.barU, vertexShader: BAR_VS, fragmentShader: BAR_FS, transparent: true, depthWrite: false }), MAXBARS);
-      this.glowBars = new T.InstancedMesh(geo, new T.MeshBasicMaterial({ color: 0x58c8ff, transparent: true, opacity: 0.12, blending: ADD, depthWrite: false }), MAXBARS);
+      this.glowBars = new T.InstancedMesh(geo, new T.MeshBasicMaterial({ color: 0xffc42e, transparent: true, opacity: 0.16, blending: ADD, depthWrite: false }), MAXBARS);
       this.bars.frustumCulled = this.glowBars.frustumCulled = false; this.bars.renderOrder = 1; this.glowBars.renderOrder = 0;
       this.bars.instanceMatrix.setUsage(T.DynamicDrawUsage); this.glowBars.instanceMatrix.setUsage(T.DynamicDrawUsage);
       this.scene.add(this.glowBars, this.bars);
@@ -138,7 +138,7 @@
     _buildCore() {
       this.coreU = { uTime: { value: 0 }, uBass: { value: 0 }, uMid: { value: 0 }, uBeat: { value: 0 } };
       this.coreMesh = new T.Mesh(new T.IcosahedronGeometry(1, 4), new T.ShaderMaterial({ uniforms: this.coreU, vertexShader: CORE_VS, fragmentShader: CORE_FS, transparent: true, depthWrite: false, blending: ADD }));
-      this.shell = new T.Mesh(new T.IcosahedronGeometry(1.3, 1), new T.MeshBasicMaterial({ color: 0x35d6ff, wireframe: true, transparent: true, opacity: 0.22, blending: ADD, depthWrite: false }));
+      this.shell = new T.Mesh(new T.IcosahedronGeometry(1.3, 1), new T.MeshBasicMaterial({ color: 0x35d6ff, wireframe: true, transparent: true, opacity: 0.32, blending: ADD, depthWrite: false }));
       this.glowTex = glowTexture();
       this.glow = new T.Sprite(new T.SpriteMaterial({ map: this.glowTex, transparent: true, blending: ADD, depthWrite: false, opacity: 0.8 }));
       this.glow.renderOrder = 3; this.coreMesh.renderOrder = 4; this.shell.renderOrder = 5;
@@ -149,12 +149,12 @@
       const c = this.core, L = this.lay;
       c.bass = approach(c.bass, tb[0], 14, 3.2, dt); c.mid = approach(c.mid, tb[2], 8, 4, dt); c.tre = approach(c.tre, tb[4], 18, 6, dt);
       const acc = (c.bass * 0.9 - c.x) * 70 - c.v * 11; c.v += acc * dt; c.x = clamp(c.x + c.v * dt, -0.05, 1.15);   // lò xo theo bass
-      c.beat *= Math.exp(-6 * dt);
-      const sc = c.sc = L.sr * (1 + c.x * 0.28 + c.beat * 0.3);
+      c.beat *= Math.exp(-4.2 * dt);
+      const sc = c.sc = L.sr * (1 + c.x * 0.38 + c.beat * 0.62);
       this.coreMesh.scale.setScalar(sc); this.shell.scale.setScalar(sc);
-      this.coreMesh.rotation.y += dt * (0.4 + c.mid * 0.8); this.coreMesh.rotation.x += dt * 0.15;
+      this.coreMesh.rotation.y += dt * (0.65 + c.mid * 1.35); this.coreMesh.rotation.x += dt * (0.22 + c.bass * 0.65);
       this.shell.rotation.y -= dt * 0.5; this.shell.rotation.z += dt * 0.2;
-      this.glow.scale.setScalar(sc * 4.4 * (1 + c.beat * 0.35)); this.glow.material.opacity = clamp(0.45 + c.bass * 0.3 + c.beat * 0.3, 0, 1);
+      this.glow.scale.setScalar(sc * 4.8 * (1 + c.beat * 0.55)); this.glow.material.opacity = clamp(0.45 + c.bass * 0.3 + c.beat * 0.3, 0, 1);
       const u = this.coreU; u.uTime.value = this.time; u.uBass.value = c.bass; u.uMid.value = c.mid; u.uBeat.value = clamp(c.beat, 0, 1);
     }
 
@@ -238,8 +238,8 @@
     _layout() {
       const W = this.w, H = this.h, y0 = 4, barMax = Math.max(20, 0.5 * H), lineAmp = 0.13 * H, gap = Math.max(8, 0.04 * H);
       const sr = clamp(Math.min(barMax * 0.21, 38), 10, 40), gapHalf = sr * 1.6 + 10;
-      const bw = clamp(W / 84, 5, 15), pitch = bw + Math.max(2, bw * 0.32);
-      const nSide = clamp(Math.floor((W / 2 - gapHalf - bw) / pitch), 6, HALF);
+      const bw = clamp(W / 110, 5, 12), pitch = bw + Math.max(6, bw * 0.85);
+      const nSide = clamp(Math.floor((W / 2 - gapHalf - bw) / pitch), 8, HALF);
       const L = this.lay = { W, H, y0, barMax, lineAmp, gap, lineBase: y0 + barMax + gap + 0.4 * lineAmp, sr, gapHalf, bw, pitch, nSide, cx: W / 2, cy: y0 + Math.max(sr * 1.2, barMax * 0.45) };
       const u = this.barU; u.uCx.value = L.cx; u.uHalfW.value = W / 2; u.uBase.value = y0; u.uSegH.value = barMax / STEPS;
       this.bars.count = this.glowBars.count = 2 * nSide;
