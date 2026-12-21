@@ -34,7 +34,7 @@
       vec3 p=position;
       float n=sin(p.x*3.1+uTime*1.3)*sin(p.y*3.7-uTime*1.1)*sin(p.z*2.9+uTime*0.9);
       float n2=sin(p.x*7.0-uTime*2.0+p.y*5.0)*sin(p.z*6.0+uTime*1.7);
-      float d=n*(0.09+uMid*0.30)+n2*uMid*0.12+uBeat*0.12;
+      float d=n*(0.09+uMid*0.30)+n2*uMid*0.12+uBeat*0.28;
       vec3 pos=p+normal*d; vP=pos; vN=normalize(normalMatrix*normal); vView=vec3(0.0,0.0,1.0);
       gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.0); }`;
   const CORE_FS = `
@@ -70,7 +70,7 @@
       this.canvas = canvas; this.disposed = false; this.running = false; this.raf = 0;
       this.time = 0; this.last = 0; this.fps = 60; this.lowFrames = 0; this.quality = 0; this.lost = false;
       this.mode = 'wave'; this.w = 600; this.h = 200; this.lay = null;
-      this.tg = { b: [0, 0, 0, 0, 0], spec: new Float32Array(64) };
+      this.tg = { b: [0, 0, 0, 0, 0], spec: new Float32Array(64), bpm: 0, phase: 0, confidence: 0 };
       this.lastFeed = 0; this.pulses = []; this.ripple = null; this.flash = 0; this.jit = 0;
       this.renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
       this.renderer.setClearColor(0x000000, 0);
@@ -149,12 +149,18 @@
       const c = this.core, L = this.lay;
       c.bass = approach(c.bass, tb[0], 14, 3.2, dt); c.mid = approach(c.mid, tb[2], 8, 4, dt); c.tre = approach(c.tre, tb[4], 18, 6, dt);
       const acc = (c.bass * 0.9 - c.x) * 70 - c.v * 11; c.v += acc * dt; c.x = clamp(c.x + c.v * dt, -0.05, 1.15);   // lò xo theo bass
-      c.beat *= Math.exp(-4.2 * dt);
-      const sc = c.sc = L.sr * (1 + c.x * 0.38 + c.beat * 0.62);
+      c.beat *= Math.exp(-10.5 * dt);
+      const rhythmPulse = this.tg.confidence > 0.45 && this.tg.bpm >= 40
+        ? Math.exp(-this.tg.phase * 16) * this.tg.confidence * 0.72 : 0;
+      c.beat = Math.max(c.beat, rhythmPulse);
+      const tempoRate = this.tg.bpm > 0 ? clamp(this.tg.bpm / 120, 0.55, 1.8) : 1;
+      const sc = c.sc = L.sr * (1 + c.x * 0.22 + c.beat * 1.05);
       this.coreMesh.scale.setScalar(sc); this.shell.scale.setScalar(sc);
-      this.coreMesh.rotation.y += dt * (0.65 + c.mid * 1.35); this.coreMesh.rotation.x += dt * (0.22 + c.bass * 0.65);
-      this.shell.rotation.y -= dt * 0.5; this.shell.rotation.z += dt * 0.2;
-      this.glow.scale.setScalar(sc * 4.8 * (1 + c.beat * 0.55)); this.glow.material.opacity = clamp(0.45 + c.bass * 0.3 + c.beat * 0.3, 0, 1);
+      this.coreMesh.rotation.y += dt * (0.65 + c.mid * 1.35 + tempoRate * c.beat * 0.22);
+      this.coreMesh.rotation.x += dt * (0.22 + c.bass * 0.65 + c.beat * 0.16);
+      this.shell.rotation.y -= dt * (0.5 + tempoRate * 0.12); this.shell.rotation.z += dt * 0.2;
+      this.glow.scale.setScalar(sc * 4.8 * (1 + c.beat * 0.9));
+      this.glow.material.opacity = clamp(0.45 + c.bass * 0.25 + c.beat * 0.45, 0, 1);
       const u = this.coreU; u.uTime.value = this.time; u.uBass.value = c.bass; u.uMid.value = c.mid; u.uBeat.value = clamp(c.beat, 0, 1);
     }
 
@@ -213,6 +219,9 @@
       this.lastFeed = performance.now();
       for (let i = 0; i < 5; i++) this.tg.b[i] = clamp(n(f.b[i]), 0, 1);
       for (let i = 0; i < 64; i++) this.tg.spec[i] = clamp(n(f.spec[i]) / 255, 0, 1);
+      this.tg.bpm = clamp(n(f.bpm), 0, 240);
+      this.tg.phase = clamp(n(f.beatPhase), 0, 1);
+      this.tg.confidence = clamp(n(f.tempoConfidence), 0, 1);
       if (f.beat > 0) this._onBeat(clamp(n(f.beat), 0, 1));
       if (f.trans > 0) this._onTrans(clamp(n(f.trans), 0, 1));
     }
