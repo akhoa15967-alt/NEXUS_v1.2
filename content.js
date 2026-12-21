@@ -29,24 +29,23 @@
   function place(x, y, w, h) { const st = root.style; st.left = x + 'px'; st.top = y + 'px'; st.width = w + 'px'; st.height = h + 'px'; }
   function layout() {
     if (!root || dead) return;
-    if (root.parentNode !== host()) host().appendChild(root);       // phục hồi nếu bị gỡ/đổi phần tử chứa (fullscreen, YouTube render lại)
-    const v = findVideo();
-    if (v !== roTarget) { if (ro && roTarget) ro.unobserve(roTarget); roTarget = v; if (ro && v) ro.observe(v); }
-    let r = v ? v.getBoundingClientRect() : null;
-    if (!r || r.width < 80 || r.height < 60) r = { left: 0, top: 0, width: innerWidth, height: Math.max(120, innerHeight - 90) };
-    vr = { w: r.width, h: r.height };
-    let key;
+    if (root.parentNode !== host()) host().appendChild(root);
+    const W = Math.max(320, Math.round(innerWidth));
+    const H = Math.round(clamp(innerHeight * 0.30, 170, 260));
+    vr = { w: W, h: H };
     if (ui.minimized) {
-      const x = Math.round(clamp(r.left + r.width - 70, 8, Math.max(8, innerWidth - 64))), y = Math.round(clamp(r.top + 14, 8, Math.max(8, innerHeight - 64)));
-      key = 'm' + x + ',' + y; if (key === lastKey) return; lastKey = key;
+      const x = Math.round(clamp(innerWidth - 68, 8, Math.max(8, innerWidth - 64)));
+      const y = Math.round(clamp(innerHeight - 68, 8, Math.max(8, innerHeight - 64)));
+      const key = 'm' + x + ',' + y;
+      if (key === lastKey) return; lastKey = key;
       place(x, y, 56, 56); return;
     }
-    // Hàng cột ngang nằm ở đáy video, rộng bằng video, cao ~34% chiều cao video.
-    const W = Math.round(Math.max(320, r.width)), H = Math.round(clamp(r.height * 0.34, 150, 380));
-    const bottom = clamp(r.height * 0.05, 16, 48);
-    const x = Math.round(clamp(r.left + ui.dx * r.width, 80 - W, Math.max(0, innerWidth - 80)));
-    const y = Math.round(clamp(r.top + r.height - bottom - H + ui.dy * r.height, 0, Math.max(0, innerHeight - 32)));
-    key = 'f' + x + ',' + y + ',' + W + ',' + H; if (key === lastKey) return; lastKey = key;
+    // Overlay luôn phủ toàn bộ viewport và ghim sát đáy màn hình,
+    // không phụ thuộc kích thước/vị trí video (normal, theater hoặc fullscreen).
+    const x = Math.round(clamp(ui.dx * W, 0, Math.max(0, innerWidth - W)));
+    const y = Math.round(clamp(innerHeight - H + ui.dy * H, 0, Math.max(0, innerHeight - 32)));
+    const key = 'f' + x + ',' + y + ',' + W + ',' + H;
+    if (key === lastKey) return; lastKey = key;
     place(x, y, W, H);
     if ((W !== sw || H !== sh) && viz) { sw = W; sh = H; viz.resize(W, H); }
   }
@@ -82,7 +81,7 @@
     grip.addEventListener('pointerdown', (e) => { grip.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, dx: ui.dx, dy: ui.dy }; });
     grip.addEventListener('pointermove', (e) => {
       if (!drag) return;
-      ui.dx = clamp(drag.dx + (e.clientX - drag.x) / vr.w, -1.5, 1.5); ui.dy = clamp(drag.dy + (e.clientY - drag.y) / vr.h, -1.5, 1.5); layout();
+      ui.dx = clamp(drag.dx + (e.clientX - drag.x) / vr.w, -0.5, 0.5); ui.dy = clamp(drag.dy + (e.clientY - drag.y) / vr.h, -0.5, 0.5); layout();
     });
     const end = () => { if (drag) { drag = null; save(); } };
     grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
