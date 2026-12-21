@@ -21,8 +21,8 @@ class NexusAudioEngine {
     this.prev = new Float32Array(this.n);
     this.peak = new Float32Array(5).fill(0.35);
     this.hB = new NexusHist(45); this.hH = new NexusHist(45);
-    this.out = { b: [0, 0, 0, 0, 0], rms: 0, beat: 0, trans: 0, spec: new Array(64).fill(0), wave: new Array(32).fill(0), silent: false, ac: 'running' };
-    this.lastT = performance.now(); this.lastBeat = 0; this.lastTrans = 0; this.silentSince = null;
+    this.out = { b: [0, 0, 0, 0, 0], rms: 0, beat: 0, trans: 0, bpm: 0, beatPhase: 0, tempoConfidence: 0, spec: new Array(64).fill(0), wave: new Array(32).fill(0), silent: false, ac: 'running' };
+    this.lastT = performance.now(); this.lastBeat = 0; this.lastTrans = 0; this.silentSince = null; this.beatIntervals = []; this.tempo = 0;
     this._setup();
   }
   _setup() {   // tính lại bảng bin theo sample rate hiện tại
@@ -78,7 +78,23 @@ class NexusAudioEngine {
     if (this.hB.c >= 12) {
       const m = this.hB.mean(), thr = m + Math.max(0.010, (1.6 / this.sensitivity) * this.hB.std(m));
       if (fb > thr && fb > 0.018 && o.b[0] > 0.3 && now - this.lastBeat > 230) {
-        o.beat = Math.round(Math.min(1, 0.5 + (fb - thr) * 10 + o.b[0] * 0.25) * 1000) / 1000; this.lastBeat = now;
+        o.beat = Math.round(Math.min(1, 0.5 + (fb - thr) * 10 + o.b[0] * 0.25) * 1000) / 1000;
+        if (this.lastBeat > 0) {
+          const interval = now - this.lastBeat;
+          if (interval >= 300 && interval <= 1500) {
+            this.beatIntervals.push(interval);
+            if (this.beatIntervals.length > 8) this.beatIntervals.shift();
+            const sorted = this.beatIntervals.slice().sort((x, y) => x - y);
+            const mid = Math.floor(sorted.length / 2);
+            const median = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) * 0.5;
+            const estimate = 60000 / median;
+            this.tempo = this.tempo ? this.tempo * 0.35 + estimate * 0.65 : estimate;
+          } else if (interval > 1800) {
+            this.beatIntervals.length = 0;
+            this.tempo = 0;
+          }
+        }
+        this.lastBeat = now;
       }
     }
     if (this.hH.c >= 12) {
@@ -91,6 +107,11 @@ class NexusAudioEngine {
 
     if (rms < 0.003) { if (this.silentSince == null) this.silentSince = now; } else this.silentSince = null;
     o.silent = this.silentSince != null && now - this.silentSince > 1500;
+    if (o.silent) { this.beatIntervals.length = 0; this.tempo = 0; this.lastBeat = 0; }
+    o.bpm = this.tempo;
+    const beatPeriod = this.tempo > 0 ? 60000 / this.tempo : 0;
+    o.beatPhase = beatPeriod && this.lastBeat ? Math.min(0.999, ((now - this.lastBeat) % beatPeriod) / beatPeriod) : 0;
+    o.tempoConfidence = Math.min(1, this.beatIntervals.length / 5);
     o.ac = this.ctx.state;
     return o;
   }
