@@ -1,0 +1,15 @@
+*{box-sizing:border-box}
+body{margin:0;width:260px;padding:14px;background:radial-gradient(circle at 30% 0%,#14224d,#070a1a 70%);color:#d6f7ff;font:13px "Segoe UI",Arial,sans-serif}
+.title{font-weight:800;letter-spacing:.25em;color:#5fe9ff;text-shadow:0 0 10px #00e5ff;margin-bottom:8px}
+.title span{display:block;font-size:9px;letter-spacing:.3em;color:#9b7dff;font-weight:600}
+.status{display:flex;align-items:center;gap:8px;margin:8px 0 12px;font-size:12px;color:#9fd8e8}
+.status i{width:8px;height:8px;border-radius:50%;background:#667;box-shadow:0 0 8px currentColor;flex:none}
+.status i.on{background:#2dffb3;color:#2dffb3}.status i.off{background:#7aa7ff;color:#7aa7ff}.status i.err{background:#ff4d6d;color:#ff4d6d}
+.btn{display:block;width:100%;margin-bottom:7px;padding:9px;border-radius:8px;border:1px solid rgba(0,229,255,.4);background:rgba(0,229,255,.07);
+  color:#bfefff;font:700 11px "Segoe UI",Arial,sans-serif;letter-spacing:.12em;cursor:pointer}
+.btn:hover:not(:disabled){background:rgba(0,229,255,.2);box-shadow:0 0 12px rgba(0,229,255,.35)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.primary{background:linear-gradient(90deg,rgba(0,229,255,.3),rgba(124,77,255,.3))}
+.btn.danger{border-color:rgba(255,77,109,.5);color:#ffb3c1;background:rgba(255,77,109,.07)}
+.row{display:flex;gap:7px}.row .btn{flex:1}
+.msg{min-height:16px;font-size:12px;color:#ffb3c1;line-height:1.4}.msg.ok{color:#8dffd2}

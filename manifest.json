@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "NEXUS — Floating Audio Visualizer",
+  "version": "1.2.0",
+  "description": "Visualizer 3D hologram nổi trực tiếp trên YouTube / YouTube Music, phân tích âm thanh thật của tab.",
+  "minimum_chrome_version": "116",
+  "permissions": ["tabCapture", "offscreen", "activeTab", "scripting", "storage", "tabs"],
+  "host_permissions": ["https://www.youtube.com/*", "https://music.youtube.com/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html", "default_title": "NEXUS Visualizer" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*", "https://music.youtube.com/*"],
+      "js": ["lib/three.min.js", "visualizer.js", "content.js"],
+      "css": ["visualizer.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
