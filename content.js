@@ -42,8 +42,8 @@
     }
     // Overlay luôn phủ toàn bộ viewport và ghim sát đáy màn hình,
     // không phụ thuộc kích thước/vị trí video (normal, theater hoặc fullscreen).
-    const x = Math.round(clamp(ui.dx * W, 0, Math.max(0, innerWidth - W)));
-    const y = Math.round(clamp(innerHeight - H + ui.dy * H, 0, Math.max(0, innerHeight - 32)));
+    const x = 0;
+    const y = Math.max(0, Math.round(innerHeight - H));
     const key = 'f' + x + ',' + y + ',' + W + ',' + H;
     if (key === lastKey) return; lastKey = key;
     place(x, y, W, H);
