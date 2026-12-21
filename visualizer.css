@@ -1,4 +1,4 @@
-.nexus-root{position:fixed;z-index:2147483000;pointer-events:none;background:transparent;margin:0;padding:0;box-sizing:border-box}
+.nexus-root{position:fixed;z-index:2147483000;pointer-events:none;background:transparent;margin:0;padding:0;box-sizing:border-box;max-width:none;}
 .nexus-root .nx-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;background:transparent}
 .nexus-root .nx-hud{position:absolute;top:0;left:8px;display:flex;align-items:center;gap:6px;pointer-events:auto;opacity:.35;transition:opacity .2s;
   padding:3px 8px;border-radius:999px;background:rgba(8,12,30,.55);border:1px solid rgba(0,229,255,.35);backdrop-filter:blur(6px);
